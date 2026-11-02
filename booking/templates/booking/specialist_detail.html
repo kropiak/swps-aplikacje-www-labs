@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>{{ specialist }} | Konsultacje</title>
+</head>
+<body>
+  <p><a href="{% url 'booking:specialist_list' %}">← Powrót do listy specjalistów</a></p>
+
+  <h1>{{ specialist.first_name }} {{ specialist.last_name }}</h1>
+  <p>
+    <strong>Forma:</strong> {{ specialist.get_mode_display }} ·
+    <strong>Cena konsultacji:</strong> {{ specialist.price }} zł
+  </p>
+
+  {% if specialist.bio %}
+    <p>{{ specialist.bio }}</p>
+  {% endif %}
+
+  <h2>Specjalizacje</h2>
+  <ul>
+    {% for spec in specialist.specializations.all %}
+      <li>{{ spec.name }}</li>
+    {% empty %}
+      <li>Brak przypisanych specjalizacji.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Wolne terminy</h2>
+  <ul>
+    {% for appointment in free_appointments %}
+      <li>{{ appointment.starts_at|date:"Y-m-d H:i" }}</li>
+    {% empty %}
+      <li>Brak wolnych terminów.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Opinie pacjentów</h2>
+  <ul>
+    {% for review in reviews %}
+      <li>
+        <strong>{{ review.author_name }}</strong> (ocena: {{ review.rating }}/5):
+        {{ review.comment }}
+      </li>
+    {% empty %}
+      <li>Brak opinii.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
