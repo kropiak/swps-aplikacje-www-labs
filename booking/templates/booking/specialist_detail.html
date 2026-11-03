@@ -1,50 +1,82 @@
-<!doctype html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <title>{{ specialist }} | Konsultacje</title>
-</head>
-<body>
-  <p><a href="{% url 'booking:specialist_list' %}">← Powrót do listy specjalistów</a></p>
+{% extends "booking/base.html" %}
 
-  <h1>{{ specialist.first_name }} {{ specialist.last_name }}</h1>
-  <p>
-    <strong>Forma:</strong> {{ specialist.get_mode_display }} ·
-    <strong>Cena konsultacji:</strong> {{ specialist.price }} zł
-  </p>
+{% block title %}{{ specialist }} | Konsultacje{% endblock %}
 
-  {% if specialist.bio %}
-    <p>{{ specialist.bio }}</p>
-  {% endif %}
+{% block content %}
+  <div class="mb-4">
+    <a href="{% url 'booking:specialist_list' %}" class="text-sm font-medium text-indigo-600 hover:underline">
+      ← Powrót do listy specjalistów
+    </a>
+  </div>
 
-  <h2>Specjalizacje</h2>
-  <ul>
-    {% for spec in specialist.specializations.all %}
-      <li>{{ spec.name }}</li>
-    {% empty %}
-      <li>Brak przypisanych specjalizacji.</li>
-    {% endfor %}
-  </ul>
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <h1 class="text-2xl font-bold text-slate-900">
+        {{ specialist.first_name }} {{ specialist.last_name }}
+      </h1>
+      <div class="flex items-center gap-2">
+        <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          {{ specialist.get_mode_display }}
+        </span>
+        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800">
+          {{ specialist.price }} zł / 50 min
+        </span>
+      </div>
+    </div>
 
-  <h2>Wolne terminy</h2>
-  <ul>
-    {% for appointment in free_appointments %}
-      <li>{{ appointment.starts_at|date:"Y-m-d H:i" }}</li>
-    {% empty %}
-      <li>Brak wolnych terminów.</li>
-    {% endfor %}
-  </ul>
+    {% if specialist.bio %}
+      <p class="mt-4 text-sm leading-relaxed text-slate-700">{{ specialist.bio }}</p>
+    {% endif %}
 
-  <h2>Opinie pacjentów</h2>
-  <ul>
-    {% for review in reviews %}
-      <li>
-        <strong>{{ review.author_name }}</strong> (ocena: {{ review.rating }}/5):
-        {{ review.comment }}
-      </li>
-    {% empty %}
-      <li>Brak opinii.</li>
-    {% endfor %}
-  </ul>
-</body>
-</html>
+    <div class="mt-4 flex flex-wrap gap-1.5">
+      {% for spec in specialist.specializations.all %}
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+          {{ spec.name }}
+        </span>
+      {% empty %}
+        <span class="text-xs text-slate-400">Brak przypisanych specjalizacji.</span>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="mt-8">
+    <h2 class="text-lg font-semibold text-slate-900 mb-3">Wolne terminy</h2>
+    <div class="space-y-2">
+      {% for appointment in free_appointments %}
+        <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-800">
+            📅 {{ appointment.starts_at|date:"d.m.Y (l), H:i" }}
+          </span>
+          <span class="text-xs font-medium text-emerald-700">Wolny termin</span>
+        </div>
+      {% empty %}
+        <p class="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-500">
+          Brak wolnych terminów u tego specjalisty.
+        </p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="mt-8">
+    <h2 class="text-lg font-semibold text-slate-900 mb-3">
+      Opinie pacjentów ({{ reviews|length }})
+    </h2>
+    <div class="space-y-3">
+      {% for review in reviews %}
+        <div class="rounded-lg border border-slate-200 bg-white p-4">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <strong class="text-sm text-slate-800">{{ review.author_name }}</strong>
+            <span>Ocena: <strong class="text-amber-600">{{ review.rating }}/5</strong> · {{ review.created_at|date:"d.m.Y" }}</span>
+          </div>
+          {% if review.comment %}
+            <p class="mt-2 text-sm text-slate-700">{{ review.comment }}</p>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-500">
+          Ten specjalista nie ma jeszcze opinii. Bądź pierwszą osobą, która wystawi ocenę!
+        </p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
