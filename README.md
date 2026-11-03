@@ -1,4 +1,4 @@
-> ℹ️ To gałąź `lab-04` repozytorium kursowego: stan projektu po labie 4.
+> ℹ️ To gałąź `lab-05` repozytorium kursowego: stan projektu po labie 5.
 > Opis repozytorium i listę gałęzi znajdziesz na [gałęzi `main`](https://github.com/kropiak/swps-aplikacje-www-labs).
 
 # Konsultacje psychologiczne: rezerwacja wizyt
