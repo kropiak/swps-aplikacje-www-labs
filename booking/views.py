@@ -6,10 +6,16 @@ from .models import Specialist
 
 def specialist_list(request: HttpRequest) -> HttpResponse:
     specialists = Specialist.objects.prefetch_related("specializations").all()
+    selected_mode = request.GET.get("mode", "")
+    if selected_mode in {"online", "stacjonarnie", "hybrydowo"}:
+        specialists = specialists.filter(mode=selected_mode)
     return render(
         request,
         "booking/specialist_list.html",
-        {"specialists": specialists},
+        {
+            "specialists": specialists,
+            "selected_mode": selected_mode,
+        },
     )
 
 
