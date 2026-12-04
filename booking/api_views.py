@@ -1,3 +1,4 @@
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 
 from .models import Appointment, Specialist
@@ -8,6 +9,17 @@ from .serializers import (
 )
 
 
+@extend_schema(
+    summary="Lista specjalistów",
+    parameters=[
+        OpenApiParameter(
+            name="mode",
+            type=str,
+            enum=["online", "stacjonarnie", "hybrydowo"],
+            description="Opcjonalny filtr trybu pracy specjalisty.",
+        ),
+    ],
+)
 class SpecialistListAPIView(generics.ListAPIView):
     serializer_class = SpecialistSerializer
 
@@ -19,11 +31,28 @@ class SpecialistListAPIView(generics.ListAPIView):
         return queryset
 
 
+@extend_schema(summary="Szczegóły specjalisty")
 class SpecialistDetailAPIView(generics.RetrieveAPIView):
     queryset = Specialist.objects.prefetch_related("specializations").all()
     serializer_class = SpecialistSerializer
 
 
+@extend_schema(
+    summary="Lista terminów wizyt",
+    parameters=[
+        OpenApiParameter(
+            name="status",
+            type=str,
+            enum=["free", "booked", "cancelled"],
+            description="Filtr po statusie terminu.",
+        ),
+        OpenApiParameter(
+            name="specialist",
+            type=int,
+            description="Filtr po ID specjalisty.",
+        ),
+    ],
+)
 class AppointmentListAPIView(generics.ListAPIView):
     serializer_class = AppointmentSerializer
 
@@ -40,6 +69,7 @@ class AppointmentListAPIView(generics.ListAPIView):
         return queryset
 
 
+@extend_schema(summary="Rezerwacja wolnego terminu")
 class AppointmentBookAPIView(generics.UpdateAPIView):
     queryset = Appointment.objects.filter(status="free")
     serializer_class = AppointmentBookSerializer

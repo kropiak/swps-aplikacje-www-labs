@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
     'booking',
 ]
 
@@ -126,4 +127,17 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+
+# Django REST Framework & OpenAPI (drf-spectacular)
+
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Konsultacje psychologiczne API',
+    'DESCRIPTION': 'REST API systemu rezerwacji konsultacji psychologicznych (SWPS).',
+    'VERSION': '1.0.0',
 }
